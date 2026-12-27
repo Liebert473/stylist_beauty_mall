@@ -61,8 +61,7 @@ export default {
   async scheduled(event, env): Promise<void> {
     const { db, close } = await openDb(env.DB.connectionString)
     try {
-      const origin = 'https://stylistbeautymall.com'
-      const out = event.cron === '30 2 * * *' ? await morning(db, env, origin) : await sweep(db, env, origin)
+      const out = event.cron === '30 2 * * *' ? await morning(db, env, env.ORIGIN) : await sweep(db, env, env.ORIGIN)
       console.log(JSON.stringify({ event: 'cron', cron: event.cron, out }))
     } finally {
       await close()

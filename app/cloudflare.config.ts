@@ -21,12 +21,13 @@ export default defineConfig({
       triggers.scheduled({ schedule: '30 2 * * *' }), // 09:00 Yangon: reminders
     ],
     env: {
-      DB: bindings.hyperdrive({ id: '00000000000000000000000000000000' }),
+      DB: bindings.hyperdrive({ id: 'ef6aadb1aba2472193be600c6159b671' }),
       PHOTOS: bindings.r2({ name: 'stylist-photos' }),
       BOARD: bindings.durableObject({ worker: NAME, exportName: 'Board' }),
       LIMIT_BOOK: bindings.rateLimit({ namespace: '4101', simple: { limit: 8, period: 60 } }),
       LIMIT_LOGIN: bindings.rateLimit({ namespace: '4102', simple: { limit: 8, period: 60 } }),
       LIMIT_IP: bindings.rateLimit({ namespace: '4103', simple: { limit: 120, period: 60 } }),
+      ORIGIN: bindings.text('https://stylist-beauty-mall.ygn-apps.workers.dev'), // the app's address, for links in reminders
       AUTH_SECRET: bindings.secret(),
       VAPID_PRIVATE_KEY: bindings.secret(),
       VAPID_PUBLIC_KEY: bindings.secret(),
