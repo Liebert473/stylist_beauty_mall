@@ -23,7 +23,7 @@ ownerRoutes.get('/owner/setup', async (c) => {
   const people = await db.select().from(staff).orderBy(asc(staff.sort), asc(staff.name))
   const skills = await db.select().from(staffServices)
   const hours = await db.select().from(staffHours).orderBy(asc(staffHours.weekday))
-  const logins = await db.select({ id: user.id, name: user.name, phone: user.phoneNumber, role: user.role, active: user.active, ready: sql<boolean>`exists (select 1 from account a where a.user_id = ${user.id})` })
+  const logins = await db.select({ id: user.id, name: user.name, phone: user.phoneNumber, role: user.role, active: user.active, ready: sql<boolean>`exists (select 1 from account a where a.user_id = "user".id)` })
     .from(user).where(ne(user.role, 'client')).orderBy(asc(user.name))
   const off = await db.select({ t: timeOff, name: staff.name }).from(timeOff).innerJoin(staff, eq(staff.id, timeOff.staffId))
     .where(and(eq(timeOff.kind, 'day_off'), ne(timeOff.status, 'declined'), gte(timeOff.startsAt, at(dateOf(Date.now()), 0)))).orderBy(asc(timeOff.startsAt)).limit(100)

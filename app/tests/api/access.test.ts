@@ -73,6 +73,10 @@ describe('accounts', () => {
     const temp = new Person(); await temp.post(`/access/${token}`, { password: PASS })
     expect(await status(temp, 'GET', '/desk/todo')).toBe(200)
     const id = (await temp.get('/me')).id
+    const { token: unused } = await t.owner.post('/owner/logins', { name: 'Not yet', phone: phone(), role: 'desk' })
+    expect(unused).toBeTruthy()
+    const { logins } = await t.owner.get('/owner/setup')
+    expect(['Temp', 'Not yet'].map((n) => logins.find((l: any) => l.name === n).ready)).toEqual([true, false])
     await t.owner.post(`/owner/logins/${id}/active`, { active: false })
     expect(await status(temp, 'GET', '/desk/todo')).toBe(401)
     expect(await status(new Person(), 'POST', '/login', { phone: ph, password: PASS })).toBe(403)

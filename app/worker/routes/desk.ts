@@ -58,8 +58,9 @@ deskRoutes.get('/desk/todo', async (c) => {
     requests: live.filter((v) => v.status === 'requested' && !v.wantsOtherTime && !affected.has(v.id)),
     toMove: future.filter((v) => v.wantsOtherTime || affected.has(v.id)),
     toPay: live.filter((v) => v.status === 'to_pay'),
-    toConfirm: future.filter((v) => v.status === 'confirmed' && !v.confirmedMsgAt && v.phone && !v.wantsOtherTime && !affected.has(v.id)),
-    toRemind: future.filter((v) => v.status === 'confirmed' && v.date === addDays(today, 1) && !v.remindedAt && v.phone && !affected.has(v.id)),
+    toConfirm: future.filter((v) => v.status === 'confirmed' && v.source !== 'walkin' && !v.confirmedMsgAt && v.phone && !v.wantsOtherTime && !affected.has(v.id)),
+    // A confirmation sent today is reminder enough, and one not sent yet is listed above.
+    toRemind: future.filter((v) => v.status === 'confirmed' && v.date === addDays(today, 1) && !v.remindedAt && v.confirmedMsgAt && dateOf(v.confirmedMsgAt) < today && v.phone && !affected.has(v.id)),
     due: (await loadFollowUps(db, and(lte(followUps.dueOn, addDays(today, 3)), isNull(followUps.sentAt)))).filter((f) => f.phone),
     duplicates: dupes, daysOff: off.map(({ t, name }) => ({ ...asBlock(t), name })),
   })
@@ -123,10 +124,10 @@ deskRoutes.get('/desk/clients', async (c) => {
   const like = q.replace(/[%_\\]/g, '\\$&')
   const rows = await db.select({
     id: clients.id, name: clients.name, phone: clients.phone, verified: isNotNull(clients.phoneVerifiedAt), hasAccount: isNotNull(clients.userId), duplicateOf: clients.duplicateOf,
-    visits: sql<number>`(select count(*)::int from visits v where v.client_id = ${clients.id} and v.status = 'done')`,
-    last: sql<string | null>`(select to_char(max(v.starts_at) at time zone 'Asia/Yangon', 'YYYY-MM-DD') from visits v where v.client_id = ${clients.id} and v.status = 'done')`,
+    visits: sql<number>`(select count(*)::int from visits v where v.client_id = clients.id and v.status = 'done')`,
+    last: sql<string | null>`(select to_char(max(v.starts_at) at time zone 'Asia/Yangon', 'YYYY-MM-DD') from visits v where v.client_id = clients.id and v.status = 'done')`,
   }).from(clients).where(q ? or(ilike(clients.name, `%${like}%`), digits.length >= 3 ? ilike(clients.phone, `%${digits}%`) : undefined) : undefined)
-    .orderBy(sql`(select max(v.starts_at) from visits v where v.client_id = ${clients.id}) desc nulls last`, asc(clients.name)).limit(40)
+    .orderBy(sql`(select max(v.starts_at) from visits v where v.client_id = clients.id) desc nulls last`, asc(clients.name)).limit(40)
   return c.json(rows)
 })
 deskRoutes.get('/desk/clients/:id', async (c) => c.json(await clientCard(c.get('db'), z.uuid().parse(c.req.param('id')), { phones: true })))

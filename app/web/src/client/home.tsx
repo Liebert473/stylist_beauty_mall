@@ -1,6 +1,6 @@
 import { CalendarDays, ChevronRight, MapPin, Phone, RotateCcw } from 'lucide-react'
 import { Link, Navigate } from 'react-router'
-import { showPhone } from '../../../shared/phone.ts'
+import { normalPhone, showPhone } from '../../../shared/phone.ts'
 import { dayLabel, daysBetween, dateOf, hm, longDate } from '../../../shared/time.ts'
 import type { FollowUp, PhotoRef, Visit } from '../../../shared/types.ts'
 import { useCatalog, useGet, useMe } from '../lib/api.ts'
@@ -65,7 +65,7 @@ export function Home() {
         <Card className="mt-8 grid gap-2">
           <h2 className="text-xl text-dark">{t('Find us')}</h2>
           <p className="flex items-start gap-2"><MapPin size={20} className="mt-0.5 shrink-0 text-bronze" /><a className="underline decoration-line underline-offset-4" target="_blank" rel="noreferrer" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${c.settings.salonName} ${c.settings.address}`)}`}>{c.settings.address}</a></p>
-          {c.settings.phone && <p className="flex items-center gap-2"><Phone size={20} className="shrink-0 text-bronze" /><a className="tnum underline decoration-line underline-offset-4" href={`tel:${c.settings.phone}`}>{showPhone(c.settings.phone)}</a></p>}
+          {c.settings.phone && <p className="flex items-center gap-2"><Phone size={20} className="shrink-0 text-bronze" /><a className="tnum underline decoration-line underline-offset-4" href={`tel:${c.settings.phone}`}>{showPhone(normalPhone(c.settings.phone) ?? c.settings.phone)}</a></p>}
           <p className="tnum text-soft">{t('Open {a} to {b}', { a: hm(c.settings.openMin), b: hm(c.settings.closeMin) })}</p>
         </Card>
       )}

@@ -127,6 +127,7 @@ describe('the visit itself', () => {
     expect(longer.items[0].end - longer.items[0].start).toBe(90)
     const fin = await t.ei.post(`/visits/${id}/items/${item}/finish`, { note: 'Soft pink, short almond', nextWeeks: 3 })
     expect(fin.status).toBe('to_pay')
+    expect(fin.end).toBe(fin.items[0].end)
     expect(fin.items[0].end).toBeLessThan(longer.items[0].end) // finished early, so the time is free again
     expect((await t.desk.get('/desk/todo')).toPay.map((v: any) => v.id)).toContain(id)
     const done = await t.desk.post(`/visits/${id}/checkout`, { amount: 30000, method: 'KBZPay', next: { date: day(21), start: 600, items: gel() } })
@@ -134,6 +135,7 @@ describe('the visit itself', () => {
     const card = await t.desk.get(`/desk/clients/${w.clientId}`)
     expect(card.visits.filter((v: any) => v.status === 'confirmed' && v.date === day(21))).toHaveLength(1)
     expect(card.verified).toBe(true)
+    expect((await t.desk.get(`/desk/clients?q=${encodeURIComponent('Ma Zin')}`)).find((c: any) => c.id === w.clientId)).toMatchObject({ visits: 1, last: today })
     expect(await query(`select status from follow_ups where client_id = $1`, [w.clientId])).toEqual([{ status: 'booked' }])
     await expect(t.desk.post(`/visits/${id}/checkout`, { amount: 1, method: 'Cash' })).rejects.toThrow('409 This booking is already finished')
   })
@@ -148,6 +150,18 @@ describe('the visit itself', () => {
     await t.desk.post(`/visits/${w.id}/checkout`, { amount: 30000, method: 'Cash' })
     expect(await query(`select status, weeks, to_char(due_on, 'YYYY-MM-DD') due from follow_ups where client_id = $1`, [w.clientId])).toEqual([{ status: 'open', weeks: 3, due: day(21) }])
     expect(other.status).toBe('confirmed')
+  })
+  it('asks front desk to message each client once: confirm first, remind the day before', async () => {
+    await clear()
+    const v = await t.desk.post('/desk/book', { name: 'Ma Once', phone: phone(), items: gel(), date: day(1), start: 600 })
+    const lists = async () => { const d = await t.desk.get('/desk/todo'); return [d.toConfirm, d.toRemind].map((l) => l.some((x: any) => x.id === v.id)) }
+    expect(await lists()).toEqual([true, false])
+    await t.desk.post(`/visits/${v.id}/messaged`, { kind: 'confirm', body: 'Hello' })
+    expect(await lists()).toEqual([false, false])
+    await query(`update visits set confirmed_msg_at = now() - interval '2 days' where id = $1`, [v.id])
+    expect(await lists()).toEqual([false, true])
+    await t.desk.post(`/visits/${v.id}/messaged`, { kind: 'remind', body: 'Hello' })
+    expect(await lists()).toEqual([false, false])
   })
   it('won’t run into the next client, and tells front desk', async () => {
     await clear()

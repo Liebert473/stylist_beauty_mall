@@ -22,7 +22,7 @@ export function BellLink({ to }: { to: string }) {
   const n = useUnread(); const t = useT()
   return <Link to={to} aria-label={n ? t('{n} new messages', { n }) : t('Messages')} className="relative grid size-11 place-items-center rounded-full text-gold hover:bg-dark"><Bell size={22} />{n > 0 && <span className="tnum absolute right-0.5 top-0.5 grid min-w-5 place-items-center rounded-full bg-gold px-1 text-xs font-semibold text-deep">{n}</span>}</Link>
 }
-export const Brand = ({ to = '/' }: { to?: string }) => <Link to={to} className="flex min-w-0 items-center gap-2.5 text-gold"><img src="/img/mono.png" alt="" width={34} height={32} /><span className="truncate font-display text-lg leading-tight tracking-wide">Stylist Beauty Mall</span></Link>
+export const Brand = ({ to = '/', short }: { to?: string; short?: boolean }) => <Link to={to} className="flex min-w-0 items-center gap-2.5 text-gold"><img src="/img/mono.png" alt="" width={34} height={32} /><span className="truncate font-display text-lg leading-tight tracking-wide">{short ? 'Stylist' : 'Stylist Beauty Mall'}</span></Link>
 
 export function Page({ title, children, tabs = true }: { title?: ReactNode; children: ReactNode; tabs?: boolean }) {
   const me = useMe().data

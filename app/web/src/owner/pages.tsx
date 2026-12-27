@@ -36,9 +36,9 @@ export function Reports() {
           {tile(pct(a.rebooked, a.visits), 'Booked again before leaving', `${a.rebooked} of ${a.visits} finished visits`)}
           {tile(pct(a.back90, a.back90Of), 'Came back within 90 days', a.back90Of ? `${a.back90} of ${a.back90Of} visits old enough to tell` : 'Needs visits at least 90 days old')}
           {tile(a.chair === null ? '–' : `${Math.round(a.chair * 100)}%`, 'Chair time used', 'Booked time out of working hours')}
-          {tile(pct(a.noShows, a.noShowOf), 'Did not come', `${a.noShows} of ${a.noShowOf} expected`)}
+          {tile(pct(a.noShows, a.noShowOf), 'Did not come', `${a.noShows} of ${a.noShowOf} clients expected`)}
           {tile(pct(a.online, a.booked), 'Booked online', `${a.online} of ${a.booked} bookings, without walk-ins`)}
-          {tile(kyat(a.amount), 'Received', `${a.visits} finished visits`)}
+          {tile(kyat(a.amount), 'Received', `${a.visits} finished visit${a.visits === 1 ? '' : 's'}`)}
         </div>
         <div className="flex gap-2">{(['staff', 'services'] as const).map((x) => <button key={x} aria-pressed={by === x} onClick={() => setBy(x)} className={cx('min-h-11 rounded-full border px-4', by === x ? 'border-dark bg-dark text-gold' : 'border-line bg-white')}>{x === 'staff' ? 'By stylist' : 'By service'}</button>)}</div>
         <div className="overflow-x-auto rounded-2xl border border-line bg-white"><table className="tnum w-full min-w-[44rem] text-right"><thead className="text-sm text-soft"><tr>{['', 'Visits', 'Booked again', 'Back in 90 days', ...(by === 'staff' ? ['Chair time'] : []), 'Did not come', 'Received'].map((h) => <th key={h} scope="col" className="px-3 py-3 font-medium first:text-left">{h}</th>)}</tr></thead><tbody>{r.data![by].map((x) => <tr key={x.id} className="border-t border-line"><th scope="row" className="px-3 py-2.5 text-left font-medium">{x.name}</th><td className="px-3">{x.visits}</td><td className="px-3">{pct(x.rebooked, x.visits)}</td><td className="px-3">{pct(x.back90, x.back90Of)}</td>{by === 'staff' && <td className="px-3">{x.chair === null ? '–' : `${Math.round(x.chair * 100)}%`}</td>}<td className="px-3">{pct(x.noShows, x.noShowOf)}</td><td className="px-3 whitespace-nowrap">{kyat(x.amount)}</td></tr>)}</tbody></table></div>

@@ -4,7 +4,7 @@ import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-r
 import { showPhone } from '../../../shared/phone.ts'
 import type { Role } from '../../../shared/rules.ts'
 import type { Alert } from '../../../shared/types.ts'
-import { api, post, signOut, useCatalog, useGet, useMe, useSend } from '../lib/api.ts'
+import { api, post, queryClient, signOut, useCatalog, useGet, useMe, useSend } from '../lib/api.ts'
 import { homeOf } from '../lib/home-of.ts'
 import { useLocale, useT } from '../lib/i18n.tsx'
 import { pushOff, pushOn, pushState } from '../lib/push.ts'
@@ -58,7 +58,7 @@ export function Access() {
   const [done, setDone] = useState(false)
   const info = useGet<{ name: string; kind: 'invite' | 'reset'; needsPhone: boolean }>(done ? null : `/access/${token}`)
   const [phone, setPhone] = useState(''); const [password, setPassword] = useState('')
-  const send = useSend((_: void) => post<{ role: Role }>(`/access/${token}`, { password, ...(info.data?.needsPhone && { phone }) }), (r) => { setDone(true); void go(homeOf(r), { replace: true }) })
+  const send = useSend((_: void) => post<{ role: Role }>(`/access/${token}`, { password, ...(info.data?.needsPhone && { phone }) }), (r) => { setDone(true); queryClient.removeQueries({ queryKey: [`/access/${token}`] }); void go(homeOf(r), { replace: true }) })
   if (info.isLoading) return <Page tabs={false}><Spinner /></Page>
   if (!info.data) return <Page title={t('This link no longer works')}><p>{t('Links work once and only for a few days. Please ask the salon for a new one.')}</p></Page>
   return (

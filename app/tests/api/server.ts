@@ -14,7 +14,7 @@ export default async function setup() {
   app.stdout.on('data', (d) => (log += d)); app.stderr.on('data', (d) => (log += d))
   for (let i = 0; ; i++) {
     if (await fetch('http://localhost:5198/api/catalog').then((r) => r.ok, () => false)) break
-    if (i > 60) throw new Error('The app did not start:\n' + log)
+    if (i > 60) { try { process.kill(-app.pid!) } catch { /* gone */ } throw new Error('The app did not start:\n' + log) }
     await new Promise((r) => setTimeout(r, 500))
   }
   return () => { try { process.kill(-app.pid!) } catch { /* gone */ } if (/"event":"error"/.test(log)) console.error('Server errors:\n' + log.split('\n').filter((l) => l.includes('"event":"error"')).join('\n')) }

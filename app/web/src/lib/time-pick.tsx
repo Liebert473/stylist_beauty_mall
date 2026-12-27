@@ -35,7 +35,7 @@ export function TimePick({ ask, date, setDate, value, onPick, ready = 0, past }:
             const none = !!s && !s.starts.length
             return (
               <button key={d} disabled={d > last} aria-pressed={d === date} onClick={() => setDate(d)} className={cx('grid min-h-16 min-w-0 place-items-center rounded-xl border px-0.5 py-1.5 leading-tight disabled:opacity-30', d === date ? 'border-cocoa bg-cocoa text-white' : none ? 'border-transparent text-soft/70' : 'border-line bg-white')}>
-                <span className={cx('max-w-full truncate', l === 'my' ? 'text-[10px]' : 'text-xs')}>{d === today && l === 'en' ? 'Today' : weekdayName(d, l)}</span>
+                <span className={cx('max-w-full truncate', l === 'my' ? 'text-[10px]' : 'text-xs')}>{weekdayName(d, l)}</span>
                 <span className="tnum text-lg font-medium">{+d.slice(8)}</span>
               </button>
             )

@@ -97,7 +97,7 @@ function Board({ d, show, make, edit }: { d: Day; show: (id: string) => void; ma
   return (
     <div className="grid gap-2">
       {d.closed && <p className="rounded-xl bg-warnbg px-4 py-3 text-warn">The salon is closed on this day: {d.closed}. Clients can’t book online.</p>}
-      <div ref={box} className="max-h-[calc(100dvh-13rem)] min-h-96 overflow-auto rounded-2xl border border-line bg-white">
+      <div ref={box} className="isolate max-h-[calc(100dvh-13rem)] min-h-96 overflow-auto rounded-2xl border border-line bg-white">
         <div className="grid min-w-fit" style={{ gridTemplateColumns: `3.25rem repeat(${people.length}, minmax(9rem, 1fr))` }}>
           <div className="sticky left-0 top-0 z-40 border-b border-line bg-white" />
           {people.map((s) => <div key={s.id} className="sticky top-0 z-30 flex items-center gap-2 border-b border-l border-line bg-white px-2 py-2"><Avatar name={s.name} photo={s.photo} size={34} /><span className="min-w-0 leading-tight"><span className="block truncate font-medium">{s.name}</span><span className="block truncate text-xs text-soft">{s.title}</span></span></div>)}

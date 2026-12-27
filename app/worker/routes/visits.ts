@@ -1,4 +1,4 @@
-import { and, eq, ne } from 'drizzle-orm'
+import { and, eq, ne, sql } from 'drizzle-orm'
 import { Hono } from 'hono'
 import { z } from 'zod'
 import { Answers, PAY_METHODS } from '../../shared/rules.ts'
@@ -165,6 +165,7 @@ visitRoutes.post(`${P}/items/:item/finish`, async (c) => {
     const now = Math.ceil(minOf(new Date()) / 5) * 5
     const early = it.date === dateOf(Date.now()) && now < it.end
     await tx.update(visitItems).set({ state: 'finished', finishedAt: new Date(), note: b.note, nextWeeks: b.nextWeeks, ...(early && { endsAt: at(it.date, Math.max(now, it.start + 5)) }) }).where(eq(visitItems.id, it.id))
+    await tx.update(visits).set({ endsAt: sql`(select max(i.ends_at) from visit_items i where i.visit_id = ${v.id})` }).where(eq(visits.id, v.id))
     const left = await tx.select({ id: visitItems.id }).from(visitItems).where(and(eq(visitItems.visitId, v.id), ne(visitItems.state, 'finished')))
     if (!left.length) {
       await tx.update(visits).set({ status: 'to_pay', finishedAt: new Date() }).where(eq(visits.id, v.id))

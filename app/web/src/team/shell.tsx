@@ -27,7 +27,7 @@ function Shell({ tabs, wide, lang, children }: { tabs: Tab[]; wide?: boolean; la
   return (
     <div className="flex min-h-dvh flex-col bg-cream">
       <header className="bg-deep"><div className={cx('mx-auto flex items-center gap-1 px-4 py-2', wide ? 'max-w-[100rem]' : 'max-w-xl')}>
-        <div className="min-w-0 flex-1"><Brand to={base} /></div>
+        <div className="min-w-0 flex-1"><Brand to={base} short={lang} /></div>
         {wide && <nav className="hidden gap-1 lg:flex">{tabs.map(([to, , name]) => <NavLink key={to} to={to} end={to === '/desk'} className={({ isActive }) => cx('grid min-h-11 place-items-center rounded-full px-3.5', isActive ? 'bg-gold text-deep' : 'text-gold hover:bg-dark')}>{name}</NavLink>)}</nav>}
         {lang && <Lang dark />}<BellLink to={`${base}/alerts`} />
         <NavLink to={`${base}/me`} aria-label={t('Account')} className="grid size-11 place-items-center rounded-full text-gold hover:bg-dark"><UserRound size={22} /></NavLink>
@@ -41,7 +41,7 @@ function Shell({ tabs, wide, lang, children }: { tabs: Tab[]; wide?: boolean; la
 export const TeamLayout = () => <Shell lang tabs={[['/team', CalendarDays, 'My day'], ['/team/results', BarChart3, 'My results']]}><Outlet /></Shell>
 export function DeskLayout() {
   const me = useMe().data!
-  const own: Tab[] = me.role === 'owner' ? [['/owner/reports', BarChart3, 'Reports'], ['/owner/services', Scissors, 'Services'], ['/owner/team', UsersRound, 'Team'], ['/owner/rules', Settings2, 'House rules'], ['/owner/log', History, 'History']] : []
+  const own: Tab[] = me.role === 'owner' ? [['/owner/reports', BarChart3, 'Reports'], ['/owner/services', Scissors, 'Services'], ['/owner/team', UsersRound, 'Team'], ['/owner/rules', Settings2, 'Rules'], ['/owner/log', History, 'History']] : []
   const my: Tab[] = me.staffId ? [['/team', ClipboardList, 'My clients']] : []
   return <English><Shell wide tabs={[['/desk', CalendarDays, 'Today'], ['/desk/clients', Users, 'Clients'], ...my, ...own]}><Outlet /></Shell></English>
 }
