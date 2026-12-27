@@ -1,0 +1,47 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/jost/wght.css';
+@import '@fontsource/marcellus/latin-400.css';
+@import '@fontsource/noto-sans-myanmar/myanmar-400.css';
+@import '@fontsource/noto-sans-myanmar/myanmar-600.css';
+
+@theme {
+  --font-sans: 'Jost Variable', 'Noto Sans Myanmar', system-ui, sans-serif;
+  --font-display: 'Marcellus', 'Noto Sans Myanmar', Georgia, serif;
+  --color-cocoa: #76432e;
+  --color-dark: #4a2a1d;
+  --color-deep: #2c1912;
+  --color-gold: #fcd69f;
+  --color-bronze: #8a5a26;
+  --color-cream: #f8f2ea;
+  --color-sand: #efe4d6;
+  --color-line: #dfd0be;
+  --color-ink: #2b1d16;
+  --color-soft: #6d574a;
+  --color-good: #2f6b4a;
+  --color-goodbg: #dcebe0;
+  --color-warn: #8a5200;
+  --color-warnbg: #fbe7c3;
+  --color-bad: #a32f28;
+  --color-badbg: #f8dedb;
+  --color-info: #2f5673;
+  --color-infobg: #dbe7ef;
+}
+@layer base {
+  html { -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; }
+  body { background: var(--color-cream); color: var(--color-ink); font-family: var(--font-sans); font-size: 16px; line-height: 1.45; -webkit-tap-highlight-color: transparent; }
+  :lang(my) { line-height: 1.75; }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 400; text-wrap: balance; line-height: 1.15; }
+  h1:lang(my), h2:lang(my), h3:lang(my) { line-height: 1.6; font-weight: 600; }
+  button, [role='button'], label { cursor: pointer; }
+  button:disabled { cursor: default; }
+  :focus-visible { outline: 2px solid var(--color-bronze); outline-offset: 2px; }
+  input, select, textarea { font-size: 16px; }
+  dialog { color: inherit; }
+  dialog::backdrop { background: rgb(44 25 18 / 0.5); }
+}
+@utility tnum { font-variant-numeric: tabular-nums; }
+@utility safe-b { padding-bottom: max(env(safe-area-inset-bottom), 0.5rem); }
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open] { animation: rise 0.18s ease-out; }
+  @keyframes rise { from { transform: translateY(12px); opacity: 0; } }
+}
