@@ -44,6 +44,10 @@ npx vitest run              # stop `cf dev` first
 npx cf deploy
 ```
 
+The app is at https://stylist-beauty-mall.ygn-apps.workers.dev. Its secrets are already stored on Cloudflare.
+
+In a Claude Code cloud session, uploading changed web files fails with a 401: the session's proxy replaces the upload's one-time pass with the saved API key. Publishing from your own computer (`npx cf auth login` first) is not affected.
+
 For a database change, run `npx drizzle-kit generate`, check the SQL, then `DATABASE_URL=… node scripts/migrate.mjs` with the owner login before publishing. The app itself uses the restricted `stylist_app` login, which can't change the structure.
 
 To move to another address, change `ORIGIN` in `cloudflare.config.ts` and add the domain there.

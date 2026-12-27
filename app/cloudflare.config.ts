@@ -16,6 +16,8 @@ export default defineConfig({
       notFoundHandling: 'single-page-application',
       runWorkerFirst: ['/api/*'],
     },
+    workersDev: true,
+    previewUrls: false, // previews would share the live database
     triggers: [
       triggers.scheduled({ schedule: '*/15 * * * *' }), // expire unanswered requests
       triggers.scheduled({ schedule: '30 2 * * *' }), // 09:00 Yangon: reminders
