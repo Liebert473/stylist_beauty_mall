@@ -12,6 +12,7 @@
     "noUnusedParameters": true,
     "allowImportingTsExtensions": true,
     "isolatedModules": true,
+    "paths": { "@/*": ["./web/src/*"] },
     "types": ["node", "vite/client"]
   },
   "include": [".cloudflare/types", "shared", "worker", "web/src", "tests", "*.ts"]

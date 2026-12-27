@@ -6,7 +6,8 @@ import type { Visit } from '../../../shared/types.ts'
 import { Questions, ServiceList, type Chosen } from '../client/book.tsx'
 import { post, useCatalog, useGet, useSend } from '../lib/api.ts'
 import { TimePick, type Pick } from '../lib/time-pick.tsx'
-import { Button, Check, Input, Oops, Pills, Select, Sheet } from '../lib/ui.tsx'
+import { Item, ItemContent, ItemDescription, ItemTitle } from '@/components/ui/item'
+import { Button, Card, Check, Input, Oops, Pills, Select, Sheet } from '../lib/ui.tsx'
 
 export interface ClientRow { id: string; name: string; phone: string | null; verified: boolean; hasAccount: boolean; duplicateOf: string | null; visits: number; last: string | null }
 export interface Start { date?: string; start?: number; staffId?: string; client?: { id: string; name: string; phone: string | null }; walkin?: boolean }
@@ -35,11 +36,11 @@ export function NewBooking({ init, close }: { init: Start; close: (v?: Visit) =>
   return (
     <Sheet side title="New booking" onClose={() => close()} foot={<div className="grid gap-2"><Oops error={send.error} /><Button className="w-full" disabled={!ready} busy={send.isPending} onClick={() => send.mutate(undefined)}>{when ? `Book ${longDate(when.date, 'en')} at ${hm(when.start)}` : 'Choose a time'}</Button></div>}>
       <Pills label="How did they ask?" value={source} onChange={(v) => { setSource(v); if (v === 'walkin') { setDate(today); setWhen({ date: today, start: now }) } }} options={HOW} />
-      {client ? <div className="flex items-center justify-between gap-3 rounded-xl border border-line bg-white px-4 py-3"><span><span className="font-medium">{client.name}</span><span className="tnum block text-sm text-soft">{showPhone(client.phone)}</span></span><Button small look="quiet" onClick={() => setClient(null)}>Change</Button></div> : (
+      {client ? <Item variant="outline" size="sm"><ItemContent><ItemTitle>{client.name}</ItemTitle><ItemDescription className="tnum">{showPhone(client.phone)}</ItemDescription></ItemContent><Button size="sm" variant="ghost" onClick={() => setClient(null)}>Change</Button></Item> : (
         <div className="grid gap-3">
           <Input label={walkin ? 'Name (optional)' : 'Name'} value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" />
           <Input label={walkin ? 'Phone (so we can invite them back)' : 'Phone'} type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="off" />
-          {!!found.data?.length && q.length > 1 && <div className="grid gap-1 rounded-xl border border-line bg-white p-2"><p className="px-2 text-sm text-soft">Already a client?</p>{found.data.slice(0, 4).map((x) => <button key={x.id} className="flex min-h-11 items-center justify-between gap-3 rounded-lg px-2 text-left hover:bg-sand" onClick={() => setClient(x)}><span>{x.name}</span><span className="tnum text-sm text-soft">{showPhone(x.phone)}</span></button>)}</div>}
+          {!!found.data?.length && q.length > 1 && <Card className="grid gap-1 p-2"><p className="px-2 text-sm text-muted-foreground">Already a client?</p>{found.data.slice(0, 4).map((x) => <Button key={x.id} variant="ghost" className="min-h-11 justify-between rounded-lg px-2 font-normal" onClick={() => setClient(x)}><span>{x.name}</span><span className="tnum text-sm text-muted-foreground">{showPhone(x.phone)}</span></Button>)}</Card>}
         </div>
       )}
       <div className="grid gap-2"><p className="font-medium text-dark">Services</p><ServiceList c={c} chosen={items.map((i) => i.serviceId)} toggle={toggle} open={open} setOpen={setOpen} /></div>
@@ -49,7 +50,7 @@ export function NewBooking({ init, close }: { init: Start; close: (v?: Visit) =>
       {items.length > 0 && <>
         <Check label="Fit into a colour’s waiting time" hint="For a quick service while another client’s colour sets." checked={fitIn} onChange={setFitIn} />
         <p className="font-medium text-dark">Time</p>
-        {walkin && <Button small look={when?.date === today && when.start === now ? 'main' : 'plain'} className="justify-self-start" onClick={() => { setDate(today); setWhen({ date: today, start: now }) }}>Now, {hm(now)}</Button>}
+        {walkin && <Button size="sm" variant={when?.date === today && when.start === now ? 'default' : 'outline'} className="justify-self-start" onClick={() => { setDate(today); setWhen({ date: today, start: now }) }}>Now, {hm(now)}</Button>}
         <TimePick ask={{ items, answers, desk: true, fullSession: full, fitIn }} date={date} setDate={setDate} value={when} onPick={setWhen} past={walkin || !!init.date} />
       </>}
       <Input label="Private note for the team (optional)" value={note} maxLength={500} onChange={(e) => setNote(e.target.value)} />

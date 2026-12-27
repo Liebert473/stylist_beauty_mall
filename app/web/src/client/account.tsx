@@ -1,5 +1,6 @@
 import { Bell } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
+import { toast } from 'sonner'
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router'
 import { showPhone } from '../../../shared/phone.ts'
 import type { Role } from '../../../shared/rules.ts'
@@ -8,12 +9,14 @@ import { api, post, queryClient, signOut, useCatalog, useGet, useMe, useSend } f
 import { homeOf } from '../lib/home-of.ts'
 import { useLocale, useT } from '../lib/i18n.tsx'
 import { pushOff, pushOn, pushState } from '../lib/push.ts'
-import { Button, Card, cx, Empty, Input, Oops, Spinner, useToast } from '../lib/ui.tsx'
+import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@/components/ui/input-group'
+import { Item, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle } from '@/components/ui/item'
+import { Button, cx, Empty, Input, Labeled, Oops, Spinner } from '../lib/ui.tsx'
 import { Page } from './shell.tsx'
 
 export const Password = ({ label, value, onChange, fresh }: { label: string; value: string; onChange: (s: string) => void; fresh?: boolean }) => {
   const t = useT(); const [see, setSee] = useState(false)
-  return <div className="relative"><Input label={label} type={see ? 'text' : 'password'} hint={fresh ? t('At least 8 characters. Three words are easy to remember.') : undefined} autoComplete={fresh ? 'new-password' : 'current-password'} value={value} onChange={(e) => onChange(e.target.value)} className="pr-18" /><button type="button" className="absolute right-1 top-8 min-h-11 px-3 text-sm text-cocoa" aria-pressed={see} onClick={() => setSee(!see)}>{t(see ? 'Hide' : 'Show')}</button></div>
+  return <Labeled label={label} hint={fresh ? t('At least 8 characters. Three words are easy to remember.') : undefined}>{(id) => <InputGroup><InputGroupInput id={id} type={see ? 'text' : 'password'} autoComplete={fresh ? 'new-password' : 'current-password'} value={value} onChange={(e) => onChange(e.target.value)} /><InputGroupAddon align="inline-end"><InputGroupButton size="sm" aria-pressed={see} onClick={() => setSee(!see)}>{t(see ? 'Hide' : 'Show')}</InputGroupButton></InputGroupAddon></InputGroup>}</Labeled>
 }
 const form = (f: () => void) => (e: FormEvent) => { e.preventDefault(); f() }
 
@@ -29,8 +32,8 @@ export function Login() {
         <Password label={t('Password')} value={password} onChange={setPassword} />
         <Oops error={send.error} />
         <Button type="submit" busy={send.isPending}>{t('Sign in')}</Button>
-        <p className="text-soft">{t('Forgot your password? Ask the salon for a new password link.')}</p>
-        <p>{t('New here?')} <Link className="font-medium text-cocoa underline" to="/signup">{t('Create an account')}</Link></p>
+        <p className="text-muted-foreground">{t('Forgot your password? Ask the salon for a new password link.')}</p>
+        <p>{t('New here?')} <Link className="font-medium text-primary underline" to="/signup">{t('Create an account')}</Link></p>
       </form>
     </Page>
   )
@@ -47,8 +50,8 @@ export function SignUp() {
         <Password fresh label={t('Choose a password')} value={password} onChange={setPassword} />
         <Oops error={send.error} />
         <Button type="submit" busy={send.isPending}>{t('Create an account')}</Button>
-        <p className="text-sm text-soft">{t('Been here before? Your past visits appear after front desk checks your number at your next visit.')}</p>
-        <p>{t('Already have an account?')} <Link className="font-medium text-cocoa underline" to="/login">{t('Sign in')}</Link></p>
+        <p className="text-sm text-muted-foreground">{t('Been here before? Your past visits appear after front desk checks your number at your next visit.')}</p>
+        <p>{t('Already have an account?')} <Link className="font-medium text-primary underline" to="/login">{t('Sign in')}</Link></p>
       </form>
     </Page>
   )
@@ -74,23 +77,23 @@ export function Access() {
   )
 }
 export function PushCard() {
-  const t = useT(); const cat = useCatalog().data; const [s, setS] = useState<Awaited<ReturnType<typeof pushState>>>(); const [busy, setBusy] = useState(false); const toast = useToast()
+  const t = useT(); const cat = useCatalog().data; const [s, setS] = useState<Awaited<ReturnType<typeof pushState>>>(); const [busy, setBusy] = useState(false);
   useEffect(() => { void pushState().then(setS) }, [])
   if (!s || s === 'none') return null
   const flip = async () => { setBusy(true); try { if (s === 'on') await pushOff(); else await pushOn(cat!.pushKey) } catch { toast(t('Notifications couldn’t be switched on here.')) } setS(await pushState()); setBusy(false) }
-  return <Card className="flex items-center gap-3"><Bell className="shrink-0 text-bronze" /><p className="flex-1">{t(s === 'on' ? 'Notifications are on for this phone.' : s === 'blocked' ? 'Notifications are blocked. You can allow them in your browser’s settings.' : s === 'install' ? 'To get notifications on iPhone, tap Share, then “Add to Home Screen”, and open the app from there.' : 'Get a notification when something about your visits changes.')}</p>{(s === 'on' || s === 'off') && <Button small look="plain" busy={busy} disabled={!cat} onClick={() => void flip()}>{t(s === 'on' ? 'Turn off' : 'Turn on')}</Button>}</Card>
+  return <Item variant="outline"><ItemMedia><Bell className="text-ring" /></ItemMedia><ItemContent>{t(s === 'on' ? 'Notifications are on for this phone.' : s === 'blocked' ? 'Notifications are blocked. You can allow them in your browser’s settings.' : s === 'install' ? 'To get notifications on iPhone, tap Share, then “Add to Home Screen”, and open the app from there.' : 'Get a notification when something about your visits changes.')}</ItemContent>{(s === 'on' || s === 'off') && <Button size="sm" variant="outline" busy={busy} disabled={!cat} onClick={() => void flip()}>{t(s === 'on' ? 'Turn off' : 'Turn on')}</Button>}</Item>
 }
 export function AccountBody() {
-  const me = useMe().data!; const t = useT(); const toast = useToast()
+  const me = useMe().data!; const t = useT();
   const [name, setName] = useState(me.name); const [current, setCurrent] = useState(''); const [next, setNext] = useState(''); const [open, setOpen] = useState(false)
   const save = useSend(() => api('PATCH', '/me', { name }), () => toast(t('Saved')))
   const pass = useSend(() => post('/password', { current, next }), () => { setOpen(false); setCurrent(''); setNext(''); toast(t('Password changed')) })
   return (
     <div className="grid gap-5">
       <PushCard />
-      <form className="grid gap-3" onSubmit={form(() => save.mutate(undefined))}><Input label={t('Your name')} value={name} onChange={(e) => setName(e.target.value)} /><p className="tnum text-soft">{showPhone(me.phone)}{me.role === 'client' && !me.verified && <span className="block text-sm">{t('Front desk will check this number at your next visit.')}</span>}</p><Oops error={save.error} />{name !== me.name && <Button type="submit" small className="justify-self-start" busy={save.isPending}>{t('Save')}</Button>}</form>
-      {open ? <form className="grid gap-3" onSubmit={form(() => pass.mutate(undefined))}><Password label={t('Current password')} value={current} onChange={setCurrent} /><Password fresh label={t('New password')} value={next} onChange={setNext} /><Oops error={pass.error} /><Button type="submit" busy={pass.isPending}>{t('Change password')}</Button></form> : <Button look="plain" onClick={() => setOpen(true)}>{t('Change password')}</Button>}
-      <Button look="quiet" onClick={() => void signOut()}>{t('Sign out')}</Button>
+      <form className="grid gap-3" onSubmit={form(() => save.mutate(undefined))}><Input label={t('Your name')} value={name} onChange={(e) => setName(e.target.value)} /><p className="tnum text-muted-foreground">{showPhone(me.phone)}{me.role === 'client' && !me.verified && <span className="block text-sm">{t('Front desk will check this number at your next visit.')}</span>}</p><Oops error={save.error} />{name !== me.name && <Button type="submit" size="sm" className="justify-self-start" busy={save.isPending}>{t('Save')}</Button>}</form>
+      {open ? <form className="grid gap-3" onSubmit={form(() => pass.mutate(undefined))}><Password label={t('Current password')} value={current} onChange={setCurrent} /><Password fresh label={t('New password')} value={next} onChange={setNext} /><Oops error={pass.error} /><Button type="submit" busy={pass.isPending}>{t('Change password')}</Button></form> : <Button variant="outline" onClick={() => setOpen(true)}>{t('Change password')}</Button>}
+      <Button variant="ghost" onClick={() => void signOut()}>{t('Sign out')}</Button>
     </div>
   )
 }
@@ -106,6 +109,6 @@ export function AlertList() {
   useEffect(() => { if (r.data?.some((a) => !a.read)) { r.data.filter((a) => !a.read).forEach((a) => first.add(a.id)); read.mutate(undefined); void navigator.clearAppBadge?.() } }, [r.data]) // eslint-disable-line
   if (r.isPending) return <Spinner />
   if (!r.data?.length) return <><Oops error={r.error} />{!r.error && <Empty>{t('No messages yet.')}</Empty>}</>
-  return <ul className="grid gap-2">{r.data.map((a) => <li key={a.id}><Link to={a.link} className={cx('block rounded-2xl border px-4 py-3', first.has(a.id) ? 'border-gold bg-gold/25' : 'border-line bg-white')}><p className="font-medium">{a.title}</p><p className="text-soft">{a.body}</p><p className="mt-1 text-sm text-soft">{new Date(a.at).toLocaleString(l === 'my' ? 'my-MM' : 'en-GB', { timeZone: 'Asia/Yangon', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</p></Link></li>)}</ul>
+  return <ItemGroup className="gap-2">{r.data.map((a) => <Item key={a.id} asChild variant="outline" size="sm" className={cx(first.has(a.id) && 'border-gold bg-gold/25')}><Link to={a.link}><ItemContent><ItemTitle>{a.title}</ItemTitle><ItemDescription className="line-clamp-none text-base">{a.body}</ItemDescription><ItemDescription>{new Date(a.at).toLocaleString(l === 'my' ? 'my-MM' : 'en-GB', { timeZone: 'Asia/Yangon', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</ItemDescription></ItemContent></Link></Item>)}</ItemGroup>
 }
 export function Alerts() { const t = useT(); const me = useMe(); return me.data === null ? <Navigate to="/login" replace /> : <Page title={t('Messages')}><AlertList /></Page> }

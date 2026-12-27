@@ -9,7 +9,8 @@ import { Page } from './client/shell.tsx'
 import { Looks, VisitPage, Visits } from './client/visit.tsx'
 import { queryClient } from './lib/api.ts'
 import { LocaleHost, useT } from './lib/i18n.tsx'
-import { LinkButton, Spinner, ToastHost } from './lib/ui.tsx'
+import { LinkButton, Spinner } from './lib/ui.tsx'
+import { Toaster } from '@/components/ui/sonner'
 import './styles.css'
 
 // Staff screens load separately, so clients on mobile data don't download them.
@@ -25,7 +26,7 @@ function Top() { const { pathname } = useLocation(); return <div key={pathname.s
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <LocaleHost><ToastHost><BrowserRouter>
+      <LocaleHost><BrowserRouter>
         <Suspense fallback={<Spinner />}>
           <Routes>
             <Route element={<Top />}>
@@ -58,7 +59,7 @@ createRoot(document.getElementById('root')!).render(
             <Route path="*" element={<Lost />} />
           </Routes>
         </Suspense>
-      </BrowserRouter></ToastHost></LocaleHost>
+      </BrowserRouter><Toaster position="top-center" /></LocaleHost>
     </QueryClientProvider>
   </StrictMode>,
 )

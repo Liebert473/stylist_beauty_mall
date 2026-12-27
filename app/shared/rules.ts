@@ -1,4 +1,6 @@
-import { z } from 'zod'
+import type { Answers, Settings } from './schemas.ts'
+
+export type { Answers, Settings }
 
 export const MODES = ['instant', 'request', 'private', 'consult', 'event'] as const
 export type Mode = (typeof MODES)[number]
@@ -13,18 +15,6 @@ export const ASK_LABEL: Record<Ask, string> = {
 }
 export const ROOM_KINDS = ['private', 'bed'] as const
 
-export const Answers = z.object({
-  hair: z.enum(['short', 'shoulder', 'long']).optional(),
-  gel: z.boolean().optional(),
-  lash: z.enum(['new', 'refill']).optional(),
-  allergy: z.boolean().optional(),
-  therapist: z.enum(['any', 'female', 'male']).optional(),
-  health: z.array(z.enum(['pregnant', 'allergy', 'medicine'])).optional(),
-  event: z.enum(['wedding', 'party', 'photos', 'other']).optional(),
-  note: z.string().trim().max(500).optional(),
-})
-export type Answers = z.infer<typeof Answers>
-
 export interface ServiceRule { minutes: number; mode: Mode; ask: Ask; askMinutes: number; consultMinutes: number }
 
 /** How long this visit really takes, given the answers. */
@@ -34,27 +24,6 @@ export const serviceMinutes = (s: ServiceRule, a: Answers, consult = false) => {
     (s.ask === 'gel' && a.gel) || (s.ask === 'hair' && a.hair === 'long') ? s.askMinutes : s.ask === 'lash' && a.lash === 'refill' ? -s.askMinutes : 0
   return Math.max(10, s.minutes + extra)
 }
-
-export const Settings = z.object({
-  salonName: z.string().trim().min(1).max(80).default('Stylist Beauty Mall'),
-  phone: z.string().trim().max(40).default(''),
-  viber: z.string().trim().max(40).default(''),
-  address: z.string().trim().max(200).default('Yangon, Myanmar'),
-  openMin: z.number().int().min(0).max(1440).default(570),
-  closeMin: z.number().int().min(0).max(1440).default(1140),
-  slotStep: z.union([z.literal(15), z.literal(30), z.literal(60)]).default(30),
-  noticeMinutes: z.number().int().min(0).max(2880).default(60),
-  maxDaysAhead: z.number().int().min(7).max(180).default(60),
-  changeWindowHours: z.number().int().min(0).max(168).default(24),
-  lateMinutes: z.number().int().min(5).max(120).default(15),
-  noShowLimit: z.number().int().min(1).max(10).default(2),
-  replyMinutes: z.number().int().min(10).max(1440).default(60),
-  showPrices: z.boolean().default(true),
-  confirmFirstTime: z.boolean().default(true),
-  stylistsSeePhones: z.boolean().default(false),
-  onlineBooking: z.boolean().default(true),
-}).refine((s) => s.closeMin > s.openMin, { message: 'Closing time must be after opening time.' })
-export type Settings = z.infer<typeof Settings>
 
 export type Role = 'client' | 'stylist' | 'desk' | 'owner'
 export type VisitStatus = 'requested' | 'confirmed' | 'arrived' | 'in_service' | 'to_pay' | 'done' | 'cancelled' | 'no_show'

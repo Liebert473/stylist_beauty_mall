@@ -1,9 +1,10 @@
 import { BarChart3, CalendarDays, ClipboardList, History, Scissors, Settings2, UserRound, Users, UsersRound } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Navigate, NavLink, Outlet, useLocation } from 'react-router'
+import { buttonVariants } from '@/components/ui/button'
 import type { Role } from '../../../shared/rules.ts'
 import { AccountBody, AlertList } from '../client/account.tsx'
-import { BellLink, Brand, Lang, OfflineBar } from '../client/shell.tsx'
+import { BellLink, Brand, Lang, OfflineBar, ON_DARK } from '../client/shell.tsx'
 import { useMe } from '../lib/api.ts'
 import { homeOf } from '../lib/home-of.ts'
 import { English, useT } from '../lib/i18n.tsx'
@@ -25,16 +26,16 @@ function Shell({ tabs, wide, lang, children }: { tabs: Tab[]; wide?: boolean; la
   const t = useT(); const me = useMe().data!
   const base = me.role === 'stylist' ? '/team' : '/desk'
   return (
-    <div className="flex min-h-dvh flex-col bg-cream">
+    <div className="flex min-h-dvh flex-col bg-background">
       <header className="bg-deep"><div className={cx('mx-auto flex items-center gap-1 px-4 py-2', wide ? 'max-w-[100rem]' : 'max-w-xl')}>
         <div className="min-w-0 flex-1"><Brand to={base} short={lang} /></div>
-        {wide && <nav className="hidden gap-1 lg:flex">{tabs.map(([to, , name]) => <NavLink key={to} to={to} end={to === '/desk'} className={({ isActive }) => cx('grid min-h-11 place-items-center rounded-full px-3.5', isActive ? 'bg-gold text-deep' : 'text-gold hover:bg-dark')}>{name}</NavLink>)}</nav>}
+        {wide && <nav className="hidden gap-1 lg:flex">{tabs.map(([to, , name]) => <NavLink key={to} to={to} end={to === '/desk'} className={({ isActive }) => cx(buttonVariants({ variant: isActive ? 'gold' : 'ghost' }), 'min-h-11 px-3.5 font-normal', !isActive && ON_DARK)}>{name}</NavLink>)}</nav>}
         {lang && <Lang dark />}<BellLink to={`${base}/alerts`} />
-        <NavLink to={`${base}/me`} aria-label={t('Account')} className="grid size-11 place-items-center rounded-full text-gold hover:bg-dark"><UserRound size={22} /></NavLink>
+        <NavLink to={`${base}/me`} aria-label={t('Account')} className={cx(buttonVariants({ variant: 'ghost', size: 'icon' }), ON_DARK)}><UserRound className="size-[22px]" /></NavLink>
       </div></header>
       <OfflineBar />
       <main className={cx('mx-auto w-full flex-1 px-4 pt-4 pb-10', wide ? 'max-w-[100rem]' : 'max-w-xl')}>{children}</main>
-      <nav className={cx('safe-b sticky bottom-0 z-20 border-t border-line bg-white', wide && 'lg:hidden')}><div className={cx('mx-auto flex overflow-x-auto', !wide && 'max-w-xl')}>{tabs.map(([to, Icon, name]) => <NavLink key={to} to={to} end={to === base} className={({ isActive }) => cx('grid min-w-17 flex-1 place-items-center gap-0.5 px-1 pt-2 pb-1 text-xs', isActive ? 'font-medium text-cocoa' : 'text-soft')}><Icon size={22} />{t(name)}</NavLink>)}</div></nav>
+      <nav className={cx('safe-b sticky bottom-0 z-20 border-t bg-card', wide && 'lg:hidden')}><div className={cx('mx-auto flex overflow-x-auto', !wide && 'max-w-xl')}>{tabs.map(([to, Icon, name]) => <NavLink key={to} to={to} end={to === base} className={({ isActive }) => cx('grid min-w-17 flex-1 place-items-center gap-0.5 px-1 pt-2 pb-1 text-xs', isActive ? 'font-medium text-primary' : 'text-muted-foreground')}><Icon size={22} />{t(name)}</NavLink>)}</div></nav>
     </div>
   )
 }

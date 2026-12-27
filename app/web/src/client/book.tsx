@@ -1,5 +1,5 @@
 import { ArrowLeft, Camera, Check as Tick, Clock, Lock } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useId, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { serviceMinutes, type Answers } from '../../../shared/rules.ts'
 import { addDays, dateOf, hm, isDate, longDate } from '../../../shared/time.ts'
@@ -7,8 +7,13 @@ import type { Catalog, Service, Visit } from '../../../shared/types.ts'
 import { api, post, shrink, useCatalog, useMe, useSend } from '../lib/api.ts'
 import { useLocale, useName, useT } from '../lib/i18n.tsx'
 import { TimePick, type Pick } from '../lib/time-pick.tsx'
-import { Area, Avatar, Button, Card, Check, cx, Input, kyat, Oops, Pills, Spinner } from '../lib/ui.tsx'
-import { Page } from './shell.tsx'
+import { Badge } from '@/components/ui/badge'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Field, FieldContent, FieldDescription, FieldGroup, FieldLabel, FieldTitle } from '@/components/ui/field'
+import { Progress } from '@/components/ui/progress'
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
+import { Area, Avatar, Button, Card, Check, FileButton, Input, kyat, Note, Oops, Pills, Spinner } from '../lib/ui.tsx'
+import { ON_DARK, Page } from './shell.tsx'
 
 export interface Chosen { serviceId: string; staffId: string | null }
 export const useMinutes = () => { const t = useT(); return (m: number) => (m < 60 ? t('{m} min', { m }) : m % 60 ? t('{h} hr {m} min', { h: Math.floor(m / 60), m: m % 60 }) : t('{h} hr', { h: m / 60 })) }
@@ -26,7 +31,7 @@ export function Questions({ services, value, onChange, photo }: { services: Serv
       {asks.has('hair') && <Pills label={t('How long is your hair?')} value={value.hair} onChange={(hair) => set({ hair })} options={[{ v: 'short', l: t('Short') }, { v: 'shoulder', l: t('To the shoulder') }, { v: 'long', l: extra ? t('Long (+{m} min)', { m: extra }) : t('Long') }]} />}
       {asks.has('hair') && photo && (
         <div className="grid gap-2"><p className="font-medium text-dark">{t('A photo helps us plan (optional)')}</p>
-          <label className="flex min-h-14 items-center gap-3 rounded-xl border border-dashed border-line bg-white px-4 focus-within:border-bronze"><Camera className="text-bronze" /><span className="min-w-0 flex-1 truncate">{photo.file ? photo.file.name : t('Your hair now, or the look you want')}</span>{photo.file && <Tick className="text-good" />}<input type="file" accept="image/*" className="sr-only" onChange={(e) => photo.set(e.target.files?.[0] ?? null)} /></label>
+          <FileButton onFile={photo.set} className="justify-start rounded-xl border-dashed px-4 font-normal"><Camera className="text-ring" /><span className="min-w-0 flex-1 truncate">{photo.file ? photo.file.name : t('Your hair now, or the look you want')}</span>{photo.file && <Tick className="text-good" />}</FileButton>
         </div>
       )}
       {asks.has('gel') && <Pills label={t('Is there old gel to take off?')} value={value.gel === undefined ? undefined : value.gel ? 1 : 0} onChange={(v) => set({ gel: v === 1 })} options={[{ v: 0, l: t('No') }, { v: 1, l: t('Yes (+{m} min)', { m: services.find((s) => s.ask === 'gel')!.askMinutes }) }]} />}
@@ -37,7 +42,7 @@ export function Questions({ services, value, onChange, photo }: { services: Serv
       {asks.has('consult') && (
         <div><p className="mb-1 font-medium text-dark">{t('Please tick anything that is true for you')}</p>
           {([['pregnant', 'Pregnant or breastfeeding'], ['allergy', 'Allergies or sensitive skin'], ['medicine', 'Taking medicine every day']] as const).map(([k, label]) => <Check key={k} label={t(label)} checked={value.health?.includes(k) ?? false} onChange={(on) => set({ health: on ? [...(value.health ?? []), k] : value.health?.filter((x) => x !== k) })} />)}
-          <p className="mt-1 text-sm text-soft">{t('Only your stylist and front desk see this.')}</p>
+          <p className="mt-1 text-sm text-muted-foreground">{t('Only your stylist and front desk see this.')}</p>
         </div>
       )}
     </div>
@@ -46,24 +51,21 @@ export function Questions({ services, value, onChange, photo }: { services: Serv
 export const missing = (services: Service[], a: Answers) => services.some((s) => (s.ask === 'hair' && !a.hair) || (s.ask === 'gel' && a.gel === undefined) || (s.ask === 'lash' && ((s.askMinutes > 0 && !a.lash) || a.allergy === undefined)) || (s.ask === 'therapist' && !a.therapist) || (s.ask === 'event' && !a.event))
 
 export function ServiceList({ c, chosen, toggle, open, setOpen }: { c: Catalog; chosen: string[]; toggle: (id: string) => void; open: string; setOpen: (id: string) => void }) {
-  const t = useT(); const n = useName(); const mins = useMinutes()
+  const t = useT(); const n = useName(); const mins = useMinutes(); const id = useId()
   const cats = c.categories.filter((x) => c.services.some((s) => s.active && s.categoryId === x.id))
   const cur = cats.some((x) => x.id === open) ? open : cats[0]?.id
   return (
     <div className="grid gap-4">
-      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">{cats.map((x) => { const k = c.services.filter((s) => s.categoryId === x.id && chosen.includes(s.id)).length; return <button key={x.id} aria-pressed={x.id === cur} onClick={() => setOpen(x.id)} className={cx('min-h-11 shrink-0 rounded-full border px-4', x.id === cur ? 'border-dark bg-dark text-gold' : 'border-line bg-white')}>{n(x)}{k > 0 && <span className="tnum ml-1.5 rounded-full bg-gold px-1.5 text-sm text-deep">{k}</span>}</button> })}</div>
-      <ul className="grid gap-2">
-        {c.services.filter((s) => s.active && s.categoryId === cur).map((s) => {
-          const on = chosen.includes(s.id)
-          return (
-            <li key={s.id}><button aria-pressed={on} onClick={() => toggle(s.id)} className={cx('flex w-full items-center gap-3 rounded-2xl border bg-white px-4 py-3 text-left', on ? 'border-cocoa ring-1 ring-cocoa' : 'border-line')}>
-              <span className="min-w-0 flex-1"><span className="block font-medium">{n(s)}</span>
-                <span className="tnum flex flex-wrap items-center gap-x-2 text-sm text-soft">{s.mode === 'consult' ? t('Starts with a free {m} min consultation', { m: s.consultMinutes }) : mins(s.minutes)}{c.settings.showPrices && s.price > 0 && <span>{priceOf(s, t)}</span>}{s.mode === 'private' && <span className="inline-flex items-center gap-1"><Lock size={13} />{t('Private room')}</span>}</span></span>
-              <span className={cx('grid size-7 shrink-0 place-items-center rounded-full border', on ? 'border-cocoa bg-cocoa text-white' : 'border-line')}>{on && <Tick size={17} />}</span>
-            </button></li>
-          )
-        })}
-      </ul>
+      <Pills scroll value={cur} onChange={setOpen} options={cats.map((x) => { const k = c.services.filter((s) => s.categoryId === x.id && chosen.includes(s.id)).length; return { v: x.id, l: <>{n(x)}{k > 0 && <Badge variant="gold" className="tnum px-1.5 py-0">{k}</Badge>}</> } })} />
+      <FieldGroup className="gap-2">
+        {c.services.filter((s) => s.active && s.categoryId === cur).map((s) => (
+          <FieldLabel key={s.id} htmlFor={`${id}-${s.id}`}><Field orientation="horizontal" className="!px-4 !py-3">
+            <FieldContent className="gap-0.5"><FieldTitle>{n(s)}</FieldTitle>
+              <FieldDescription className="tnum flex flex-wrap items-center gap-x-2">{s.mode === 'consult' ? t('Starts with a free {m} min consultation', { m: s.consultMinutes }) : mins(s.minutes)}{c.settings.showPrices && s.price > 0 && <span>{priceOf(s, t)}</span>}{s.mode === 'private' && <span className="inline-flex items-center gap-1"><Lock size={13} />{t('Private room')}</span>}</FieldDescription></FieldContent>
+            <Checkbox id={`${id}-${s.id}`} className="self-center" checked={chosen.includes(s.id)} onCheckedChange={() => toggle(s.id)} />
+          </Field></FieldLabel>
+        ))}
+      </FieldGroup>
     </div>
   )
 }
@@ -120,10 +122,10 @@ function Flow({ c }: { c: Catalog }) {
 
   const okay = step === 'service' ? items.length > 0 : step === 'ask' ? !missing(chosen, answers) : step === 'time' ? !!when : step === 'confirm' ? !!client || (name.trim().length > 1 && phone.replace(/\D/g, '').length > 6) : true
   return (
-    <div className="mx-auto flex min-h-dvh max-w-xl flex-col bg-cream sm:border-x sm:border-line">
+    <div className="mx-auto flex min-h-dvh max-w-xl flex-col bg-background sm:border-x sm:border-border">
       <header className="sticky top-0 z-10 flex items-center gap-2 bg-deep px-2 py-2 text-gold">
-        <button aria-label={t('Back')} className="grid size-11 place-items-center rounded-full hover:bg-dark" onClick={() => (at > 0 ? move(-1) : void go('/'))}><ArrowLeft /></button>
-        <div className="flex-1"><p className="tnum text-sm text-gold/80">{t('Step {a} of {b}', { a: at + 1, b: steps.length })}</p><div className="mt-1 mr-3 h-1 rounded-full bg-white/20"><div className="h-1 rounded-full bg-gold transition-[width]" style={{ width: `${((at + 1) / steps.length) * 100}%` }} /></div></div>
+        <Button variant="ghost" size="icon" aria-label={t('Back')} className={ON_DARK} onClick={() => (at > 0 ? move(-1) : void go('/'))}><ArrowLeft /></Button>
+        <div className="flex-1"><p className="tnum text-sm text-gold/80">{t('Step {a} of {b}', { a: at + 1, b: steps.length })}</p><Progress aria-label={t('Step {a} of {b}', { a: at + 1, b: steps.length })} value={((at + 1) / steps.length) * 100} className="mt-1 mr-3 h-1 w-auto bg-white/20 [&>div]:bg-gold" /></div>
       </header>
       <main className="flex-1 px-4 pt-5 pb-6">
         <h1 className="mb-4 text-[28px] text-dark">{t(TITLE[step])}</h1>
@@ -132,35 +134,35 @@ function Flow({ c }: { c: Catalog }) {
           <div className="grid gap-6">
             {chosen.map((s, k) => {
               const set = (staffId: string | null) => { setWhen(null); setItems((x) => x.map((i, j) => (j === k ? { ...i, staffId } : i))) }
-              const row = (id: string | null, title: string, sub: string, photo?: string | null) => <button key={id ?? 'any'} aria-pressed={items[k]!.staffId === id} onClick={() => set(id)} className={cx('flex items-center gap-3 rounded-2xl border bg-white px-3 py-2.5 text-left', items[k]!.staffId === id ? 'border-cocoa ring-1 ring-cocoa' : 'border-line')}>{id ? <Avatar name={title} photo={photo} /> : <span className="grid size-11 place-items-center rounded-full bg-sand"><Clock size={20} className="text-cocoa" /></span>}<span className="min-w-0"><span className="block font-medium">{title}</span><span className="block truncate text-sm text-soft">{sub}</span></span></button>
+              const row = (id: string | null, title: string, sub: string, photo?: string | null) => <FieldLabel key={id ?? 'any'} htmlFor={`${s.id}-${id ?? 'any'}`}><Field orientation="horizontal" className="!items-center !px-3 !py-2.5">{id ? <Avatar name={title} photo={photo} /> : <span className="grid size-11 shrink-0 place-items-center rounded-full bg-muted"><Clock size={20} className="text-primary" /></span>}<FieldContent className="min-w-0 gap-0"><FieldTitle>{title}</FieldTitle><FieldDescription>{sub}</FieldDescription></FieldContent><RadioGroupItem id={`${s.id}-${id ?? 'any'}`} value={id ?? 'any'} /></Field></FieldLabel>
               const people = canDo(c, s)
-              return <section key={s.id} className="grid gap-2">{chosen.length > 1 && <h2 className="text-lg text-dark">{n(s)}</h2>}{people.length ? <>{row(null, t('Anyone free'), t('Most choice of times'))}{people.map((p) => row(p.id, n(p), p.title, p.photo))}</> : <p className="rounded-xl bg-warnbg px-4 py-3 text-warn">{t('Nobody does this online right now. Please contact the salon.')}</p>}</section>
+              return <section key={s.id} className="grid gap-2">{chosen.length > 1 && <h2 className="text-lg text-dark">{n(s)}</h2>}{people.length ? <RadioGroup aria-label={n(s)} className="gap-2" value={items[k]!.staffId ?? 'any'} onValueChange={(v) => set(v === 'any' ? null : v)}>{row(null, t('Anyone free'), t('Most choice of times'))}{people.map((p) => row(p.id, n(p), p.title, p.photo))}</RadioGroup> : <Note>{t('Nobody does this online right now. Please contact the salon.')}</Note>}</section>
             })}
           </div>
         )}
         {step === 'ask' && <Questions services={chosen} value={answers} onChange={(a) => { setAnswers(a); setWhen(null) }} photo={{ file: photo, set: setPhoto }} />}
         {step === 'time' && (
-          <>{event && <p className="mb-3 rounded-xl bg-sand px-4 py-3">{t('Choose when you need to be ready. We’ll tell you when to come.')}</p>}
+          <>{event && <Note tone="muted" className="mb-3">{t('Choose when you need to be ready. We’ll tell you when to come.')}</Note>}
             <TimePick ask={{ items, answers }} date={date} setDate={setDate} value={when} onPick={setWhen} ready={event ? total : 0} /></>
         )}
         {step === 'confirm' && when && (
           <div className="grid gap-4">
             <Card className="grid gap-3">
               <p className="tnum text-xl font-medium">{longDate(when.date, l)}, {hm(when.start)}</p>
-              {event && <p className="tnum -mt-2 text-soft">{t('Ready by {t}', { t: hm(when.start + total) })}</p>}
-              <ul className="grid gap-1.5 border-t border-line pt-3">{chosen.map((s, k) => <li key={s.id} className="flex justify-between gap-4"><span>{n(s)}{s.mode === 'consult' && ` (${t('consultation')})`}<span className="block text-sm text-soft">{items[k]!.staffId ? n(c.staff.find((p) => p.id === items[k]!.staffId)) : t('Anyone free')}</span></span>{c.settings.showPrices && <span className="tnum whitespace-nowrap">{s.mode === 'consult' ? t('Free') : s.price > 0 ? priceOf(s, t) : ''}</span>}</li>)}</ul>
-              <p className="tnum flex justify-between border-t border-line pt-3 text-soft"><span>{t('About {t}', { t: mins(total) })}</span>{c.settings.showPrices && sum > 0 && <span className="font-medium text-ink">{from ? t('from {p}', { p: kyat(sum) }) : kyat(sum)}</span>}</p>
+              {event && <p className="tnum -mt-2 text-muted-foreground">{t('Ready by {t}', { t: hm(when.start + total) })}</p>}
+              <ul className="grid gap-1.5 border-t pt-3">{chosen.map((s, k) => <li key={s.id} className="flex justify-between gap-4"><span>{n(s)}{s.mode === 'consult' && ` (${t('consultation')})`}<span className="block text-sm text-muted-foreground">{items[k]!.staffId ? n(c.staff.find((p) => p.id === items[k]!.staffId)) : t('Anyone free')}</span></span>{c.settings.showPrices && <span className="tnum whitespace-nowrap">{s.mode === 'consult' ? t('Free') : s.price > 0 ? priceOf(s, t) : ''}</span>}</li>)}</ul>
+              <p className="tnum flex justify-between border-t pt-3 text-muted-foreground"><span>{t('About {t}', { t: mins(total) })}</span>{c.settings.showPrices && sum > 0 && <span className="font-medium text-foreground">{from ? t('from {p}', { p: kyat(sum) }) : kyat(sum)}</span>}</p>
             </Card>
             {!client && <><Input label={t('Your name')} autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} /><Input label={t('Phone number')} hint={t('We send your confirmation here, on Viber or by phone.')} type="tel" autoComplete="tel" placeholder="09 420 118 220" value={phone} onChange={(e) => setPhone(e.target.value)} /></>}
             <Area label={t('Anything we should know? (optional)')} value={answers.note ?? ''} maxLength={500} onChange={(e) => setAnswers({ ...answers, note: e.target.value })} />
-            <p className="text-sm text-soft">{asks ? t('We hold this time for you and confirm soon, usually within {m}.', { m: mins(c.settings.replyMinutes) }) : t('Your time is confirmed straight away.')} {t('You can change or cancel until {h} hours before. You pay at the salon.', { h: c.settings.changeWindowHours })}</p>
+            <p className="text-sm text-muted-foreground">{asks ? t('We hold this time for you and confirm soon, usually within {m}.', { m: mins(c.settings.replyMinutes) }) : t('Your time is confirmed straight away.')} {t('You can change or cancel until {h} hours before. You pay at the salon.', { h: c.settings.changeWindowHours })}</p>
             <Oops error={book.error} />
-            {book.error?.code === 'taken' && <Button look="plain" onClick={() => { book.reset(); setWhen(null); setStep('time') }}>{t('Choose another time')}</Button>}
+            {book.error?.code === 'taken' && <Button variant="outline" onClick={() => { book.reset(); setWhen(null); setStep('time') }}>{t('Choose another time')}</Button>}
           </div>
         )}
       </main>
-      <footer className="safe-b sticky bottom-0 flex items-center gap-4 border-t border-line bg-white px-4 pt-3">
-        <p className="tnum min-w-0 flex-1 text-sm text-soft">{step === 'time' && when ? <span className="font-medium text-ink">{longDate(when.date, l)}<br />{event ? t('Ready by {t}', { t: hm(when.start + total) }) : hm(when.start)}</span> : items.length > 0 && <>{mins(total)}{c.settings.showPrices && sum > 0 && <><br /><span className="font-medium text-ink">{from ? t('from {p}', { p: kyat(sum) }) : kyat(sum)}</span></>}</>}</p>
+      <footer className="safe-b sticky bottom-0 flex items-center gap-4 border-t bg-card px-4 pt-3">
+        <p className="tnum min-w-0 flex-1 text-sm text-muted-foreground">{step === 'time' && when ? <span className="font-medium text-foreground">{longDate(when.date, l)}<br />{event ? t('Ready by {t}', { t: hm(when.start + total) }) : hm(when.start)}</span> : items.length > 0 && <>{mins(total)}{c.settings.showPrices && sum > 0 && <><br /><span className="font-medium text-foreground">{from ? t('from {p}', { p: kyat(sum) }) : kyat(sum)}</span></>}</>}</p>
         {step === 'confirm' ? <Button disabled={!okay} busy={book.isPending} onClick={() => book.mutate(undefined)}>{t(asks ? 'Send request' : 'Book now')}</Button> : <Button disabled={!okay} onClick={() => move(1)}>{t('Continue')}</Button>}
       </footer>
     </div>

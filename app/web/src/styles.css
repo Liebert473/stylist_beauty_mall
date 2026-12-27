@@ -1,47 +1,66 @@
 @import 'tailwindcss';
+@import 'tw-animate-css';
 @import '@fontsource-variable/jost/wght.css';
 @import '@fontsource/marcellus/latin-400.css';
 @import '@fontsource/noto-sans-myanmar/myanmar-400.css';
 @import '@fontsource/noto-sans-myanmar/myanmar-600.css';
 
+/* The app has one look, so shadcn's dark styles stay off even on phones set to dark. */
+@custom-variant dark (&:is(.dark *));
+
+/* shadcn/ui theme in the salon's colours. Change the look here, not in the components. */
+:root {
+  --radius: 0.75rem;
+  --background: #f8f2ea; --foreground: #2b1d16;
+  --card: #fff; --card-foreground: #2b1d16;
+  --popover: #fff; --popover-foreground: #2b1d16;
+  --primary: #76432e; --primary-foreground: #fff;
+  --secondary: #efe4d6; --secondary-foreground: #4a2a1d;
+  --muted: #efe4d6; --muted-foreground: #6d574a;
+  --accent: #efe4d6; --accent-foreground: #4a2a1d;
+  --destructive: #a32f28;
+  --border: #dfd0be; --input: #dfd0be; --ring: #8a5a26;
+}
+@theme inline {
+  --color-background: var(--background); --color-foreground: var(--foreground);
+  --color-card: var(--card); --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover); --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary); --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary); --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted); --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent); --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border); --color-input: var(--input); --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 4px); --radius-md: calc(var(--radius) - 2px); --radius-lg: var(--radius); --radius-xl: calc(var(--radius) + 4px);
+}
+/* Brand colours shadcn has no name for. */
 @theme {
   --font-sans: 'Jost Variable', 'Noto Sans Myanmar', system-ui, sans-serif;
   --font-display: 'Marcellus', 'Noto Sans Myanmar', Georgia, serif;
-  --color-cocoa: #76432e;
   --color-dark: #4a2a1d;
   --color-deep: #2c1912;
   --color-gold: #fcd69f;
-  --color-bronze: #8a5a26;
-  --color-cream: #f8f2ea;
-  --color-sand: #efe4d6;
-  --color-line: #dfd0be;
-  --color-ink: #2b1d16;
-  --color-soft: #6d574a;
   --color-good: #2f6b4a;
   --color-goodbg: #dcebe0;
   --color-warn: #8a5200;
   --color-warnbg: #fbe7c3;
-  --color-bad: #a32f28;
   --color-badbg: #f8dedb;
   --color-info: #2f5673;
   --color-infobg: #dbe7ef;
 }
 @layer base {
   html { -webkit-text-size-adjust: 100%; }
-  body { background: var(--color-cream); color: var(--color-ink); font-family: var(--font-sans); font-size: 16px; line-height: 1.45; -webkit-tap-highlight-color: transparent; }
+  * { border-color: var(--border); }
+  body { background: var(--background); color: var(--foreground); font-family: var(--font-sans); font-size: 16px; line-height: 1.45; -webkit-tap-highlight-color: transparent; }
   :lang(my) { line-height: 1.75; }
   h1, h2, h3 { font-family: var(--font-display); font-weight: 400; text-wrap: balance; line-height: 1.15; }
   h1:lang(my), h2:lang(my), h3:lang(my) { line-height: 1.6; font-weight: 600; }
   button, [role='button'], label { cursor: pointer; }
   button:disabled { cursor: default; }
-  :focus-visible { outline: 2px solid var(--color-bronze); outline-offset: 2px; }
-  input, select, textarea { font-size: 16px; }
-  dialog { color: inherit; }
-  dialog::backdrop { background: rgb(44 25 18 / 0.5); }
+  :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 }
 @utility tnum { font-variant-numeric: tabular-nums; }
 @utility safe-b { padding-bottom: max(env(safe-area-inset-bottom), 0.5rem); }
-@media (prefers-reduced-motion: no-preference) {
-  dialog[open] { animation: rise 0.18s ease-out; }
-  @keyframes rise { from { transform: translateY(12px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
