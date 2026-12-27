@@ -145,7 +145,7 @@ export const clients = pgTable('clients', {
   id: id(),
   userId: text('user_id').unique().references(() => user.id, { onDelete: 'set null' }),
   name: text('name').notNull(),
-  phone: text('phone').notNull(),
+  phone: text('phone'),
   phoneVerifiedAt: ts('phone_verified_at'),
   /** Set when someone signs up with a number that already belongs to a client. Front desk checks in person, then merges. */
   duplicateOf: uuid('duplicate_of'),

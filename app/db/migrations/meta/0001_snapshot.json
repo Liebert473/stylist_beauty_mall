@@ -1,6 +1,6 @@
 {
-  "id": "d71b9454-cc15-458a-bd33-0b34cad6dbd0",
-  "prevId": "ca2d63e9-0a25-4867-a53e-fe9c2c14bdbb",
+  "id": "65014257-7aa5-4541-8bc8-84bf48c8da45",
+  "prevId": "f11fa498-04be-4967-8a6c-5ad72af905fc",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -437,7 +437,7 @@
           "name": "phone",
           "type": "text",
           "primaryKey": false,
-          "notNull": true
+          "notNull": false
         },
         "phone_verified_at": {
           "name": "phone_verified_at",

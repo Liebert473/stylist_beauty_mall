@@ -56,7 +56,7 @@ CREATE TABLE "clients" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"user_id" text,
 	"name" text NOT NULL,
-	"phone" text NOT NULL,
+	"phone" text,
 	"phone_verified_at" timestamp with time zone,
 	"duplicate_of" uuid,
 	"allergies" text DEFAULT '' NOT NULL,
